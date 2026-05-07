@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow — Team 8</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header / Navigation -->
+    <header class="header" id="header">
+        <div class="header-inner">
+            <div class="logo">
+                <i class="fas fa-bolt"></i>
+                <span>TaskFlow</span>
+            </div>
+            <nav class="nav" id="nav">
+                <a href="#dashboard" class="nav-link active" data-section="dashboard">
+                    <i class="fas fa-th-large"></i> Dashboard
+                </a>
+                <a href="#intake" class="nav-link" data-section="intake">
+                    <i class="fas fa-inbox"></i> Intake
+                </a>
+                <a href="#progress" class="nav-link" data-section="progress">
+                    <i class="fas fa-columns"></i> Progress
+                </a>
+                <a href="#notifications" class="nav-link" data-section="notifications">
+                    <i class="fas fa-bell"></i> Notifications
+                </a>
+                <a href="#analytics" class="nav-link" data-section="analytics">
+                    <i class="fas fa-chart-bar"></i> Analytics
+                </a>
+            </nav>
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <!-- Dashboard Section -->
+        <section class="section" id="dashboard">
+            <div class="section-header">
+                <h1>Dashboard</h1>
+                <p class="section-subtitle">Overview of all work items</p>
+            </div>
+
+            <!-- Stat Cards -->
+            <div class="stat-cards" id="statCards">
+                <div class="stat-card" data-status="all">
+                    <div class="stat-icon total"><i class="fas fa-layer-group"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-number" data-target="10">0</span>
+                        <span class="stat-label">Total</span>
+                    </div>
+                </div>
+                <div class="stat-card" data-status="New">
+                    <div class="stat-icon new"><i class="fas fa-plus-circle"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-number" data-target="3">0</span>
+                        <span class="stat-label">New</span>
+                    </div>
+                </div>
+                <div class="stat-card" data-status="In Progress">
+                    <div class="stat-icon in-progress"><i class="fas fa-spinner"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-number" data-target="3">0</span>
+                        <span class="stat-label">In Progress</span>
+                    </div>
+                </div>
+                <div class="stat-card" data-status="Review">
+                    <div class="stat-icon review"><i class="fas fa-eye"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-number" data-target="2">0</span>
+                        <span class="stat-label">Review</span>
+                    </div>
+                </div>
+                <div class="stat-card" data-status="Done">
+                    <div class="stat-icon done"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-number" data-target="1">0</span>
+                        <span class="stat-label">Done</span>
+                    </div>
+                </div>
+                <div class="stat-card" data-status="Blocked">
+                    <div class="stat-icon blocked"><i class="fas fa-ban"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-number" data-target="1">0</span>
+                        <span class="stat-label">Blocked</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="filters-bar">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search work items..." aria-label="Search work items">
+                </div>
+                <div class="filter-group">
+                    <select id="statusFilter" aria-label="Filter by status">
+                        <option value="">All Statuses</option>
+                        <option value="New">New</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Review">Review</option>
+                        <option value="Done">Done</option>
+                        <option value="Blocked">Blocked</option>
+                    </select>
+                    <select id="priorityFilter" aria-label="Filter by priority">
+                        <option value="">All Priorities</option>
+                        <option value="P1">P1 — Critical</option>
+                        <option value="P2">P2 — Important</option>
+                        <option value="P3">P3 — Nice-to-Have</option>
+                    </select>
+                    <select id="assigneeFilter" aria-label="Filter by assignee">
+                        <option value="">All Assignees</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Work Items Grid -->
+            <div class="work-items-grid" id="workItemsGrid"></div>
+        </section>
+
+        <!-- Intake Section -->
+        <section class="section" id="intake">
+            <div class="section-header">
+                <h1>Intake</h1>
+                <p class="section-subtitle">Emails & PRD documents converted to tickets</p>
+            </div>
+
+            <div class="intake-tabs">
+                <button class="intake-tab active" data-tab="emails">
+                    <i class="fas fa-envelope"></i> Emails <span class="badge" id="emailCount">5</span>
+                </button>
+                <button class="intake-tab" data-tab="prds">
+                    <i class="fas fa-file-alt"></i> PRD Excerpts <span class="badge" id="prdCount">3</span>
+                </button>
+            </div>
+
+            <div class="intake-content">
+                <div class="intake-panel active" id="emailsPanel"></div>
+                <div class="intake-panel" id="prdsPanel"></div>
+            </div>
+        </section>
+
+        <!-- Progress Section (Kanban) -->
+        <section class="section" id="progress">
+            <div class="section-header">
+                <h1>Progress</h1>
+                <p class="section-subtitle">Drag tickets between stages to update status</p>
+            </div>
+
+            <div class="kanban-board" id="kanbanBoard">
+                <div class="kanban-column" data-status="New">
+                    <div class="kanban-header">
+                        <h3>New <span class="kanban-count" id="kanban-count-new">0</span></h3>
+                    </div>
+                    <div class="kanban-cards" id="kanban-new"></div>
+                </div>
+                <div class="kanban-column" data-status="In Progress">
+                    <div class="kanban-header">
+                        <h3>In Progress <span class="kanban-count" id="kanban-count-inprogress">0</span></h3>
+                    </div>
+                    <div class="kanban-cards" id="kanban-inprogress"></div>
+                </div>
+                <div class="kanban-column" data-status="Review">
+                    <div class="kanban-header">
+                        <h3>Review <span class="kanban-count" id="kanban-count-review">0</span></h3>
+                    </div>
+                    <div class="kanban-cards" id="kanban-review"></div>
+                </div>
+                <div class="kanban-column" data-status="Done">
+                    <div class="kanban-header">
+                        <h3>Done <span class="kanban-count" id="kanban-count-done">0</span></h3>
+                    </div>
+                    <div class="kanban-cards" id="kanban-done"></div>
+                </div>
+                <div class="kanban-column blocked" data-status="Blocked">
+                    <div class="kanban-header">
+                        <h3>Blocked <span class="kanban-count" id="kanban-count-blocked">0</span></h3>
+                    </div>
+                    <div class="kanban-cards" id="kanban-blocked"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Notifications Section -->
+        <section class="section" id="notifications">
+            <div class="section-header">
+                <h1>Notifications</h1>
+                <p class="section-subtitle">Teams messages grouped by ticket</p>
+            </div>
+
+            <div class="notif-filters">
+                <select id="notifTicketFilter" aria-label="Filter by ticket">
+                    <option value="">All Tickets</option>
+                </select>
+                <input type="date" id="notifDateFrom" aria-label="From date">
+                <input type="date" id="notifDateTo" aria-label="To date">
+            </div>
+
+            <div class="notif-feed" id="notifFeed"></div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section class="section" id="analytics">
+            <div class="section-header">
+                <h1>Analytics</h1>
+                <p class="section-subtitle">Team performance & ticket insights</p>
+            </div>
+
+            <div class="analytics-grid">
+                <div class="analytics-card stat-highlight">
+                    <div class="analytics-card-header">
+                        <i class="fas fa-clock"></i>
+                        <h3>Avg. Time to Close</h3>
+                    </div>
+                    <div class="analytics-big-number">
+                        <span class="stat-number" data-target="4.2">0</span>
+                        <span class="analytics-unit">days</span>
+                    </div>
+                </div>
+                <div class="analytics-card">
+                    <div class="analytics-card-header">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>Ticket Velocity</h3>
+                    </div>
+                    <canvas id="velocityChart"></canvas>
+                </div>
+                <div class="analytics-card">
+                    <div class="analytics-card-header">
+                        <i class="fas fa-chart-pie"></i>
+                        <h3>By Priority</h3>
+                    </div>
+                    <canvas id="priorityChart"></canvas>
+                </div>
+                <div class="analytics-card">
+                    <div class="analytics-card-header">
+                        <i class="fas fa-users"></i>
+                        <h3>Team Workload</h3>
+                    </div>
+                    <canvas id="workloadChart"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Ticket Detail Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="ticketModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <button class="modal-close" id="modalClose" aria-label="Close modal">&times;</button>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
